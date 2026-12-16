@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Team Note - Công việc & Đề nghị mua</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #2563eb;
+      --primary-hover: #1d4ed8; --success: #16a34a; --warning: #d97706;
+      --danger: #dc2626; --purple: #7c3aed; --radius: 10px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .title-input {
+      font-size: 20px; font-weight: 700; border: 1px solid transparent;
+      background: transparent; color: var(--text); padding: 4px 8px; border-radius: 6px; width: 100%; max-width: 520px;
+    }
+    .title-input:hover, .title-input:focus { border-color: var(--border); background: #f1f5f9; outline: none; }
+    .badge-id {
+      font-size: 12px; background: #eff6ff; color: var(--primary);
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #bfdbfe; cursor: pointer; font-weight: 600;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .progress-wrap { margin-top: 14px; }
+    .progress-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s ease; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Inputs & Buttons */
+    input, select, textarea {
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 6px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-danger { background: #fee2e2; color: var(--danger); padding: 5px 9px; font-size: 12px; }
+
+    .add-grid-task { display: grid; grid-template-columns: 145px 1.3fr 1.5fr 1fr 135px auto; gap: 8px; align-items: center; }
+    .add-grid-buy { display: grid; grid-template-columns: 1.4fr 95px 1.3fr 1fr 135px auto; gap: 8px; align-items: center; }
+    @media (max-width: 920px) { .add-grid-task, .add-grid-buy { grid-template-columns: 1fr; } }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155; }
+    .tag-repair { background: #fee2e2; color: #b91c1c; }
+    .tag-cam { background: #e0f2fe; color: #0369a1; }
+    .tag-doc { background: #fef3c7; color: #b45309; }
+    .tag-buy { background: #ede9fe; color: #6d28d9; }
+
+    .status-select { font-weight: 600; padding: 5px 8px; border-radius: 6px; width: 100%; }
+    .st-0 { background: #f1f5f9; color: #475569; }
+    .st-25 { background: #e0f2fe; color: #0369a1; }
+    .st-50 { background: #fef3c7; color: #b45309; }
+    .st-75 { background: #ede9fe; color: #6d28d9; }
+    .st-100 { background: #dcfce7; color: #15803d; }
+
+    .inline-edit { width: 100%; border: 1px dashed transparent; background: transparent; padding: 3px 4px; font-size: 13px; }
+    .inline-edit:hover, .inline-edit:focus { border-color: var(--border); background: #fff; }
+    .hidden { display: none; }
+  </style>
+  <script src="/config.js"></script>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="card">
+    <div class="header-top">
+      <input id="noteTitle" class="title-input" value="Note công việc & Mua sắm Team IT" onchange="saveMeta()" />
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="syncStatus" style="font-size:12px; color:var(--muted);">Đang kết nối...</span>
+        <span class="badge-id" onclick="copyShareLink()">🔗 Copy link chia sẻ</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-label">Đầu việc IT (Chưa xong / Tổng)</div><div class="stat-val" id="statTasks">0 / 0</div></div>
+      <div class="stat-box"><div class="stat-label">Mục cần mua (Chờ / Tổng)</div><div class="stat-val" id="statBuys" style="color:var(--purple)">0 / 0</div></div>
+      <div class="stat-box"><div class="stat-label">Đã hoàn thành</div><div class="stat-val" id="statDone" style="color:var(--success)">0</div></div>
+      <div class="stat-box"><div class="stat-label">Tiến độ tổng thể</div><div class="stat-val" id="statPercent">0%</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button id="tabBtnTasks" class="tab-btn active" onclick="switchTab('tasks')">🛠️ Công việc IT (Sửa máy, Camera, Giấy tờ)</button>
+    <button id="tabBtnBuys" class="tab-btn" onclick="switchTab('buys')">🛒 Danh sách cần mua / Đề nghị mua</button>
+  </div>
+
+  <!-- TAB 1: CÔNG VIỆC IT -->
+  <div id="panelTasks">
+    <div class="card">
+      <div style="font-weight:600; font-size:14px; margin-bottom:10px;">+ Thêm công việc mới</div>
+      <div class="add-grid-task">
+        <select id="tCategory">
+          <option value="Sửa máy">🛠️ Sửa máy / Sự cố</option>
+          <option value="Camera / Mạng">📷 Camera / Mạng</option>
+          <option value="Giấy tờ">📄 Giấy tờ / Quy trình</option>
+          <option value="Khác">📌 Khác</option>
+        </select>
+        <input id="tTitle" placeholder="Tên công việc..." />
+        <input id="tSteps" placeholder="Các bước & Nội dung làm gì..." />
+        <input id="tAssignee" placeholder="Ai tham gia (VD: Tín)" />
+        <input id="tDeadline" type="date" />
+        <button class="btn" onclick="addTask()">Thêm việc</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <select id="fTaskCat" onchange="renderAll()">
+          <option value="ALL">Tất cả nhóm việc</option>
+          <option value="Sửa máy">Sửa máy / Sự cố</option>
+          <option value="Camera / Mạng">Camera / Mạng</option>
+          <option value="Giấy tờ">Giấy tờ / Quy trình</option>
+          <option value="Khác">Khác</option>
+        </select>
+        <select id="fTaskStatus" onchange="renderAll()">
+          <option value="ACTIVE">Đang mở (Ẩn việc đã xong)</option>
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="0">Chờ xử lý</option>
+          <option value="50">Đang làm / Chờ xử lý</option>
+          <option value="100">Hoàn thành</option>
+        </select>
+        <input id="fTaskSearch" placeholder="Tìm tên việc / người làm..." oninput="renderAll()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:125px;">Phân loại</th>
+              <th style="width:24%;">Công việc</th>
+              <th style="width:28%;">Các bước & Làm gì</th>
+              <th style="width:14%;">Ai tham gia</th>
+              <th style="width:120px;">Hạn xong</th>
+              <th style="width:160px;">Tiến độ</th>
+              <th style="width:45px;"></th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DANH SÁCH CẦN MUA -->
+  <div id="panelBuys" class="hidden">
+    <div class="card">
+      <div style="font-weight:600; font-size:14px; margin-bottom:10px;">+ Thêm thiết bị / vật tư cần mua</div>
+      <div class="add-grid-buy">
+        <input id="bItem" placeholder="Tên thiết bị / Vật tư & Quy cách (VD: SSD 512GB NVMe)" />
+        <input id="bQty" placeholder="SL (VD: 2 cái)" />
+        <input id="bPurpose" placeholder="Dùng cho việc gì / Bộ phận nào..." />
+        <input id="bAssignee" placeholder="Người đề nghị / Phụ trách" />
+        <input id="bDeadline" type="date" />
+        <button class="btn" onclick="addBuy()">Thêm đồ mua</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <select id="fBuyStatus" onchange="renderAll()">
+          <option value="ACTIVE">Chưa nhận hàng (Ẩn đã bàn giao)</option>
+          <option value="ALL">Tất cả tiến trình</option>
+          <option value="0">1. Cần mua / Khảo giá</option>
+          <option value="25">2. Đã làm phiếu đề nghị</option>
+          <option value="50">3. Đang trình ký duyệt</option>
+          <option value="75">4. Đã đặt hàng / Chờ giao</option>
+          <option value="100">5. Đã nhận & Bàn giao</option>
+        </select>
+        <input id="fBuySearch" placeholder="Tìm tên thiết bị / người phụ trách..." oninput="renderAll()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:25%;">Thiết bị / Vật tư cần mua</th>
+              <th style="width:10%;">Số lượng</th>
+              <th style="width:24%;">Mục đích / Ghi chú bước mua</th>
+              <th style="width:14%;">Người phụ trách</th>
+              <th style="width:120px;">Ngày cần có</th>
+              <th style="width:185px;">Tiến trình mua sắm</th>
+              <th style="width:45px;"></th>
+            </tr>
+          </thead>
+          <tbody id="buyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = window.__FIREBASE_CONFIG__ || {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const params = new URLSearchParams(window.location.search);
+  let noteId = params.get("id");
+  if (!noteId) {
+    noteId = "it-team-" + Math.random().toString(36).substring(2, 8);
+    window.history.replaceState({}, "", "?id=" + noteId);
+  }
+
+  const noteRef = ref(db, `notes/${noteId}`);
+  let tasksData = {};
+  let buysData = {};
+
+  onValue(noteRef, (snapshot) => {
+    const data = snapshot.val() || {};
+    document.getElementById("syncStatus").textContent = "🟢 Đã đồng bộ";
+    if (data.title) document.getElementById("noteTitle").value = data.title;
+    tasksData = data.tasks || {};
+    buysData = data.buys || {};
+    renderAll();
+  });
+
+  window.switchTab = (tab) => {
+    document.getElementById("panelTasks").classList.toggle("hidden", tab !== "tasks");
+    document.getElementById("panelBuys").classList.toggle("hidden", tab !== "buys");
+    document.getElementById("tabBtnTasks").classList.toggle("active", tab === "tasks");
+    document.getElementById("tabBtnBuys").classList.toggle("active", tab === "buys");
+  };
+
+  window.saveMeta = () => {
+    update(noteRef, { title: document.getElementById("noteTitle").value.trim() });
+  };
+
+  window.addTask = () => {
+    const title = document.getElementById("tTitle").value.trim();
+    if (!title) return alert("Nhập tên công việc!");
+    push(ref(db, `notes/${noteId}/tasks`), {
+      category: document.getElementById("tCategory").value,
+      title,
+      steps: document.getElementById("tSteps").value.trim() || "1. Kiểm tra -> 2. Xử lý -> 3. Nghiệm thu",
+      assignee: document.getElementById("tAssignee").value.trim() || "Chưa gán",
+      deadline: document.getElementById("tDeadline").value || "",
+      progress: "0",
+      createdAt: Date.now()
+    });
+    document.getElementById("tTitle").value = "";
+    document.getElementById("tSteps").value = "";
+  };
+
+  window.addBuy = () => {
+    const item = document.getElementById("bItem").value.trim();
+    if (!item) return alert("Nhập tên vật tư / thiết bị cần mua!");
+    push(ref(db, `notes/${noteId}/buys`), {
+      item,
+      qty: document.getElementById("bQty").value.trim() || "1",
+      purpose: document.getElementById("bPurpose").value.trim() || "",
+      assignee: document.getElementById("bAssignee").value.trim() || "Chưa gán",
+      deadline: document.getElementById("bDeadline").value || "",
+      progress: "0",
+      createdAt: Date.now()
+    });
+    document.getElementById("bItem").value = "";
+    document.getElementById("bQty").value = "";
+    document.getElementById("bPurpose").value = "";
+  };
+
+  window.updateNode = (folder, id, field, value) => {
+    update(ref(db, `notes/${noteId}/${folder}/${id}`), { [field]: value });
+  };
+
+  window.deleteNode = (folder, id) => {
+    if (confirm("Xóa mục này?")) remove(ref(db, `notes/${noteId}/${folder}/${id}`));
+  };
+
+  window.copyShareLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    alert("Đã copy link chia sẻ! Ai mở link cũng có thể xem và cập nhật.");
+  };
+
+  function getTagClass(cat) {
+    return { "Sửa máy": "tag tag-repair", "Camera / Mạng": "tag tag-cam", "Giấy tờ": "tag tag-doc" }[cat] || "tag";
+  }
+
+  window.renderAll = () => {
+    const taskEntries = Object.entries(tasksData).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+    const buyEntries = Object.entries(buysData).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+    // Tính thống kê chung
+    let totalItems = taskEntries.length + buyEntries.length;
+    let doneTasks = taskEntries.filter(([, t]) => Number(t.progress) === 100).length;
+    let doneBuys = buyEntries.filter(([, b]) => Number(b.progress) === 100).length;
+    let sumProgress = [...taskEntries, ...buyEntries].reduce((acc, [, x]) => acc + (Number(x.progress) || 0), 0);
+    let avgPercent = totalItems ? Math.round(sumProgress / totalItems) : 0;
+
+    document.getElementById("statTasks").textContent = `${taskEntries.length - doneTasks} / ${taskEntries.length}`;
+    document.getElementById("statBuys").textContent = `${buyEntries.length - doneBuys} / ${buyEntries.length}`;
+    document.getElementById("statDone").textContent = doneTasks + doneBuys;
+    document.getElementById("statPercent").textContent = avgPercent + "%";
+    document.getElementById("progressFill").style.width = avgPercent + "%";
+
+    // Render Tasks
+    const fCat = document.getElementById("fTaskCat").value;
+    const fTSt = document.getElementById("fTaskStatus").value;
+    const fTSearch = document.getElementById("fTaskSearch").value.toLowerCase();
+    const taskBody = document.getElementById("taskBody");
+    taskBody.innerHTML = "";
+
+    taskEntries.forEach(([id, t]) => {
+      const p = String(t.progress ?? "0");
+      if (fCat !== "ALL" && t.category !== fCat) return;
+      if (fTSt === "ACTIVE" && p === "100") return;
+      if (fTSt !== "ALL" && fTSt !== "ACTIVE" && p !== fTSt) return;
+      if (fTSearch && !`${t.title} ${t.steps} ${t.assignee}`.toLowerCase().includes(fTSearch)) return;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="${getTagClass(t.category)}">${esc(t.category)}</span></td>
+        <td><input class="inline-edit" style="font-weight:600;" value="${esc(t.title)}" onchange="updateNode('tasks','${id}','title',this.value)" /></td>
+        <td><textarea class="inline-edit" rows="2" onchange="updateNode('tasks','${id}','steps',this.value)">${esc(t.steps)}</textarea></td>
+        <td><input class="inline-edit" value="${esc(t.assignee)}" onchange="updateNode('tasks','${id}','assignee',this.value)" /></td>
+        <td><input type="date" class="inline-edit" value="${t.deadline || ""}" onchange="updateNode('tasks','${id}','deadline',this.value)" /></td>
+        <td>
+          <select class="status-select st-${p}" onchange="updateNode('tasks','${id}','progress',this.value)">
+            <option value="0" ${p==="0"?"selected":""}>⏳ Chờ xử lý (0%)</option>
+            <option value="50" ${p==="50"?"selected":""}>🔄 Đang làm (50%)</option>
+            <option value="100" ${p==="100"?"selected":""}>✅ Hoàn thành (100%)</option>
+          </select>
+        </td>
+        <td><button class="btn btn-danger" onclick="deleteNode('tasks','${id}')">Xóa</button></td>
+      `;
+      taskBody.appendChild(tr);
+    });
+
+    // Render Buys
+    const fBSt = document.getElementById("fBuyStatus").value;
+    const fBSearch = document.getElementById("fBuySearch").value.toLowerCase();
+    const buyBody = document.getElementById("buyBody");
+    buyBody.innerHTML = "";
+
+    buyEntries.forEach(([id, b]) => {
+      const p = String(b.progress ?? "0");
+      if (fBSt === "ACTIVE" && p === "100") return;
+      if (fBSt !== "ALL" && fBSt !== "ACTIVE" && p !== fBSt) return;
+      if (fBSearch && !`${b.item} ${b.purpose} ${b.assignee}`.toLowerCase().includes(fBSearch)) return;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input class="inline-edit" style="font-weight:600;" value="${esc(b.item)}" onchange="updateNode('buys','${id}','item',this.value)" /></td>
+        <td><input class="inline-edit" value="${esc(b.qty)}" onchange="updateNode('buys','${id}','qty',this.value)" /></td>
+        <td><textarea class="inline-edit" rows="2" onchange="updateNode('buys','${id}','purpose',this.value)">${esc(b.purpose)}</textarea></td>
+        <td><input class="inline-edit" value="${esc(b.assignee)}" onchange="updateNode('buys','${id}','assignee',this.value)" /></td>
+        <td><input type="date" class="inline-edit" value="${b.deadline || ""}" onchange="updateNode('buys','${id}','deadline',this.value)" /></td>
+        <td>
+          <select class="status-select st-${p}" onchange="updateNode('buys','${id}','progress',this.value)">
+            <option value="0" ${p==="0"?"selected":""}>1. Cần mua / Khảo giá (0%)</option>
+            <option value="25" ${p==="25"?"selected":""}>2. Đã làm phiếu ĐN (25%)</option>
+            <option value="50" ${p==="50"?"selected":""}>3. Đang trình ký (50%)</option>
+            <option value="75" ${p==="75"?"selected":""}>4. Đã đặt / Chờ giao (75%)</option>
+            <option value="100" ${p==="100"?"selected":""}>5. Đã nhận & Giao (100%)</option>
+          </select>
+        </td>
+        <td><button class="btn btn-danger" onclick="deleteNode('buys','${id}')">Xóa</button></td>
+      `;
+      buyBody.appendChild(tr);
+    });
+  };
+
+  function esc(str) {
+    return (str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
