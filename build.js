@@ -1,4 +1,14 @@
 const fs = require("fs");
+const path = require("path");
+
+const outDir = path.join(__dirname, "public");
+fs.mkdirSync(outDir, { recursive: true });
+
+// Copy index.html vào thư mục public
+fs.copyFileSync(
+  path.join(__dirname, "index.html"),
+  path.join(outDir, "index.html")
+);
 
 const firebaseConfig = {
   apiKey: process.env.FIREBASE_API_KEY || "",
@@ -11,6 +21,6 @@ const firebaseConfig = {
 };
 
 fs.writeFileSync(
-  "config.js",
+  path.join(outDir, "config.js"),
   `window.__FIREBASE_CONFIG__ = ${JSON.stringify(firebaseConfig, null, 2)};\n`
 );
